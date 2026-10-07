@@ -1,37 +1,22 @@
 // src/components/QuickContact/index.tsx
-// Fluxo: qualificação B2B → chat IA (Groq)
-import React, { useState, useRef, useEffect } from "react";
-import { MessageSquare, X, ChevronLeft, Loader2, Send } from "lucide-react";
+// Fluxo: qualificação B2B → chat IA.
+// O chat passa pelo backend (POST /backend/chat, contrato §6): a chave da Groq e
+// o system prompt ficam no servidor; o cliente envia só o perfil e as mensagens.
+import { useState, useRef, useEffect } from "react";
+import type { CSSProperties } from "react";
+import { Link } from "react-router-dom";
+import { MessageSquare, X, ChevronLeft, Loader2, Send, Phone, Mail } from "lucide-react";
+import { apiFetch, ApiError } from "../../services/api";
 
 // ─── CONFIG ───────────────────────────────────────────────────────────────────
-const GROQ_API_KEY = ""; // chave removida do frontend — a chamada passa a ir pelo proxy do backend
-const GROQ_MODEL = "llama3-8b-8192";
+const MAX_MESSAGES = 20;      // limite do contrato
+const MAX_MESSAGE_CHARS = 2000;
 
-const SYSTEM_PROMPT = (profile: QualProfile) => `
-You are a senior industrial solutions advisor at YMR Industrial, based in Luanda, Angola.
-You speak in ${profile.lang === "pt" ? "Portuguese (European/Angolan)" : "English"}, professionally but directly.
-You have deep knowledge of industrial equipment: generators, compressors, pumps, safety systems, and related services.
-
-The prospect you are talking to has provided the following profile:
-- Sector: ${profile.sector}
-- Company size: ${profile.size}
-- Primary need: ${profile.need}
-- Urgency: ${profile.urgency}
-
-Your role:
-1. Acknowledge their specific context immediately — don't be generic.
-2. Ask ONE focused follow-up question to qualify further (project location, voltage specs, rental vs purchase, etc.).
-3. If they describe a concrete need, propose a specific YMR solution (equipment type, lead time, support included).
-4. Always end with a clear next step: propose a formal quote, a technical call, or a site visit.
-5. Keep responses concise — max 3 short paragraphs. Use line breaks between them.
-6. Never hallucinate product models. Stick to categories: Generators (up to 2MVA), Compressors (ELGI brand), Pumps, Safety Systems, Rentals.
-
-YMR strengths to highlight when relevant:
-- Delivery in 72h to Luanda and major provinces
-- International sourcing on demand
-- 24/7 on-site technical support
-- Equipment rental and purchase options
-`.trim();
+const CONTACT = {
+  whatsapp: "https://wa.me/244921400650",
+  phone: "+244921400650",
+  phoneLabel: "+244 921 400 650",
+};
 
 // ─── TYPES ───────────────────────────────────────────────────────────────────
 interface QualProfile {
@@ -47,7 +32,11 @@ interface ChatMessage {
   role: "user" | "assistant";
   text: string;
   ts: Date;
+  /** Mostra alternativas de contacto (WhatsApp, telefone, formulário). */
+  showContactOptions?: boolean;
 }
+
+type ChatTurn = { role: "user" | "assistant"; content: string };
 
 // ─── QUALIFICATION STEPS ─────────────────────────────────────────────────────
 const steps = [
@@ -106,25 +95,43 @@ function formatTime(d: Date) {
   return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-async function callGroq(
-  messages: { role: "user" | "assistant" | "system"; content: string }[]
-): Promise<string> {
-  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+async function callChat(profile: QualProfile, messages: ChatTurn[]): Promise<string> {
+  const trimmed = messages
+    .slice(-MAX_MESSAGES)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_MESSAGE_CHARS) }));
+
+  const res = await apiFetch("/chat", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${GROQ_API_KEY}`,
-    },
+    noAuth: true,
     body: JSON.stringify({
-      model: GROQ_MODEL,
-      messages,
-      temperature: 0.7,
-      max_tokens: 400,
+      profile: {
+        lang: profile.lang,
+        sector: profile.sector,
+        need: profile.need,
+        urgency: profile.urgency,
+        company_size: profile.size,
+      },
+      messages: trimmed,
     }),
   });
-  if (!res.ok) throw new Error(`Groq error: ${res.status}`);
-  const data = await res.json();
-  return data.choices[0]?.message?.content ?? "Sem resposta.";
+  const reply = res?.data?.reply;
+  return typeof reply === "string" && reply.trim() ? reply : "Sem resposta.";
+}
+
+/** Mensagem amigável para falhas do chat (429 limite, 503 indisponível, outras). */
+function chatErrorText(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.status === 429) {
+      const minutes = err.retryAfter ? Math.max(1, Math.ceil(err.retryAfter / 60)) : null;
+      return minutes
+        ? `Recebemos muitas mensagens em pouco tempo. Pode tentar de novo dentro de ${minutes} min ou falar já com a nossa equipa:`
+        : "Recebemos muitas mensagens em pouco tempo. Tente de novo daqui a pouco ou fale já com a nossa equipa:";
+    }
+    if (err.status === 503) {
+      return "O assistente está indisponível de momento. A nossa equipa comercial responde-lhe diretamente:";
+    }
+  }
+  return "Não foi possível obter resposta. Tente novamente ou fale diretamente com a nossa equipa:";
 }
 
 // ─── STEP INDICATOR ──────────────────────────────────────────────────────────
@@ -148,6 +155,28 @@ function StepDots({ total, current }: { total: number; current: number }) {
   );
 }
 
+// ─── ALTERNATIVAS DE CONTACTO ────────────────────────────────────────────────
+function ContactOptions({ onNavigate }: { onNavigate: () => void }) {
+  const linkStyle: CSSProperties = {
+    display: "inline-flex", alignItems: "center", gap: 6,
+    fontSize: 12, fontWeight: 600, color: "#1d4ed8", textDecoration: "none",
+    border: "1px solid #dbeafe", background: "#eff6ff", borderRadius: 8, padding: "5px 9px",
+  };
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8, whiteSpace: "normal" }}>
+      <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" style={linkStyle}>
+        <MessageSquare size={13} aria-hidden="true" /> WhatsApp
+      </a>
+      <a href={`tel:${CONTACT.phone}`} style={linkStyle}>
+        <Phone size={13} aria-hidden="true" /> {CONTACT.phoneLabel}
+      </a>
+      <Link to="/contact" onClick={onNavigate} style={linkStyle}>
+        <Mail size={13} aria-hidden="true" /> Formulário de contacto
+      </Link>
+    </div>
+  );
+}
+
 // ─── MAIN COMPONENT ──────────────────────────────────────────────────────────
 export default function QuickContact() {
   const [open, setOpen] = useState(false);
@@ -160,9 +189,7 @@ export default function QuickContact() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [groqHistory, setGroqHistory] = useState<
-    { role: "user" | "assistant" | "system"; content: string }[]
-  >([]);
+  const [history, setHistory] = useState<ChatTurn[]>([]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -181,7 +208,7 @@ export default function QuickContact() {
     setStep(0);
     setProfile({});
     setMessages([]);
-    setGroqHistory([]);
+    setHistory([]);
     setInput("");
   }
 
@@ -205,28 +232,30 @@ export default function QuickContact() {
 
     setStep(4);
 
-    // Build initial system + opening AI message
-    const sysMsg = { role: "system" as const, content: SYSTEM_PROMPT(fullProfile) };
-    const openingPrompt = {
-      role: "user" as const,
-      content: `The prospect just completed qualification. Their profile: sector=${fullProfile.sector}, size=${fullProfile.size}, need=${fullProfile.need}, urgency=${fullProfile.urgency}. Generate a short, personalized opening message that acknowledges exactly who they are and asks the single most important follow-up question to move toward a proposal.`,
+    // Primeira mensagem (não mostrada): resume o perfil em linguagem natural.
+    // O system prompt é montado no servidor a partir de `profile`.
+    const opening: ChatTurn = {
+      role: "user",
+      content:
+        `Olá! Setor: ${fullProfile.sector}. Dimensão: ${fullProfile.size}. ` +
+        `Necessidade: ${fullProfile.need}. Urgência: ${fullProfile.urgency}. ` +
+        "Que solução recomendam e qual o próximo passo?",
     };
 
-    const history = [sysMsg, openingPrompt];
     setLoading(true);
-
     try {
-      const reply = await callGroq(history);
-      const assistantMsg = { role: "assistant" as const, content: reply };
-      setGroqHistory([sysMsg, openingPrompt, assistantMsg]);
+      const reply = await callChat(fullProfile, [opening]);
+      setHistory([opening, { role: "assistant", content: reply }]);
       setMessages([{ id: Date.now(), role: "assistant", text: reply, ts: new Date() }]);
-    } catch {
+    } catch (err) {
+      setHistory([opening]);
       setMessages([
         {
           id: Date.now(),
           role: "assistant",
-          text: "Bem-vindo! Houve um problema ao conectar ao nosso assistente. Pode contactar-nos diretamente pelo e-mail geral@ymrindustrial.com",
+          text: chatErrorText(err),
           ts: new Date(),
+          showContactOptions: true,
         },
       ]);
     } finally {
@@ -235,26 +264,31 @@ export default function QuickContact() {
   }
 
   async function sendMessage() {
-    const text = input.trim();
+    const text = input.trim().slice(0, MAX_MESSAGE_CHARS);
     if (!text || loading) return;
     setInput("");
 
     const userMsg: ChatMessage = { id: Date.now(), role: "user", text, ts: new Date() };
     setMessages((m) => [...m, userMsg]);
 
-    const newHistory = [...groqHistory, { role: "user" as const, content: text }];
-    setGroqHistory(newHistory);
+    const newHistory: ChatTurn[] = [...history, { role: "user", content: text }];
+    setHistory(newHistory);
     setLoading(true);
 
     try {
-      const reply = await callGroq(newHistory);
-      const assistantEntry = { role: "assistant" as const, content: reply };
-      setGroqHistory((h) => [...h, assistantEntry]);
+      const reply = await callChat(profile as QualProfile, newHistory);
+      setHistory((h) => [...h, { role: "assistant", content: reply }]);
       setMessages((m) => [...m, { id: Date.now() + 1, role: "assistant", text: reply, ts: new Date() }]);
-    } catch {
+    } catch (err) {
       setMessages((m) => [
         ...m,
-        { id: Date.now() + 1, role: "assistant", text: "Erro ao obter resposta. Tente novamente.", ts: new Date() },
+        {
+          id: Date.now() + 1,
+          role: "assistant",
+          text: chatErrorText(err),
+          ts: new Date(),
+          showContactOptions: true,
+        },
       ]);
     } finally {
       setLoading(false);
@@ -384,6 +418,7 @@ export default function QuickContact() {
               )}
               <button
                 onClick={handleClose}
+                aria-label="Fechar assistente"
                 style={{
                   background: "rgba(255,255,255,0.12)", border: "none", borderRadius: 8,
                   color: "#fff", width: 30, height: 30, display: "flex",
@@ -504,6 +539,7 @@ export default function QuickContact() {
                       }}
                     >
                       {msg.text}
+                      {msg.showContactOptions && <ContactOptions onNavigate={handleClose} />}
                     </div>
                     <span style={{ fontSize: 10, color: "#9ca3af", marginTop: 3, paddingInline: 4 }}>
                       {formatTime(msg.ts)}
