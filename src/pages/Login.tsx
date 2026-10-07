@@ -7,7 +7,6 @@ import { useCart } from '../context/CartContext';
 import { useActivityLog } from '../hooks/useActivityLog';
 import { apiFetch } from '../services/api';
 
-const GOOGLE_CLIENT_ID = '335550693842-530q17122dqlhqpfjtatrms5hr6mqb17.apps.googleusercontent.com';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -123,7 +122,7 @@ const Login = () => {
                   text="signin_with"
                   shape="rectangular"
                   logo_alignment="left"
-                  locale="en"
+                  {...({ locale: 'en' } as object)}
                   onSuccess={handleGoogleSuccess}
                   onError={handleGoogleError}
                   useOneTap

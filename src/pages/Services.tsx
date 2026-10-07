@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Wrench, Eye, Clock, Cog, Shield, Zap, CheckCircle,
@@ -370,12 +369,6 @@ const Services = () => {
                 orange: 'bg-orange-50 text-orange-700',
                 red: 'bg-red-50 text-red-700',
               };
-              const accentRing: Record<string, string> = {
-                blue: 'ring-blue-600/20 ring-2',
-                green: 'ring-green-600/20 ring-2',
-                orange: 'ring-orange-600/20 ring-2',
-                red: 'ring-red-600/20 ring-2',
-              };
 
               return (
                 <div
@@ -639,7 +632,7 @@ const Services = () => {
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
 // Contact dropdown with phone, email, whatsapp
-const ContactDropdown: React.FC<{ variant?: 'dark' | 'light'; darkBg?: boolean }> = ({ darkBg, variant = 'light' }) => {
+const ContactDropdown: React.FC<{ variant?: 'dark' | 'light'; darkBg?: boolean }> = ({ darkBg }) => {
   const [open, setOpen] = useState(false);
 
   const btnBase = darkBg
@@ -696,18 +689,6 @@ const ContactDropdown: React.FC<{ variant?: 'dark' | 'light'; darkBg?: boolean }
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-function TechStat({ icon: Icon, value, label }: { icon: React.ComponentType<{ className?: string }>; value: string; label: string }) {
-  return (
-    <div className="bg-gray-50 rounded-xl p-4 flex items-center gap-3 border border-gray-100">
-      <Icon className="h-5 w-5 text-gray-400 flex-shrink-0" />
-      <div>
-        {value && <div className="text-xl font-bold text-gray-900">{value}</div>}
-        <div className="text-xs text-gray-500">{label}</div>
-      </div>
     </div>
   );
 }

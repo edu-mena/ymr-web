@@ -39,7 +39,7 @@ export interface ModalProps {
 }
 
 // ===== MAPEAMENTO DE ÍCONES =====
-const ICON_MAP: Record<NonNullable<ModalIcon>, React.ElementType> = {
+const ICON_MAP: Record<Exclude<NonNullable<ModalIcon>, 'custom'>, React.ElementType> = {
   alert: AlertCircle,
   success: CheckCircle,
   info: Info,
@@ -93,9 +93,9 @@ export const Modal: React.FC<ModalProps> = ({
   const renderIcon = () => {
     if (!icon) return null;
     
-    const IconComponent = icon === 'custom' ? null : ICON_MAP[icon];
-    
     if (icon === 'custom') return null;
+
+    const IconComponent = ICON_MAP[icon];
     
     return (
       <div className={`bg-${iconBackground} w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-6`}>

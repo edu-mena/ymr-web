@@ -253,9 +253,9 @@ const ProductPage = () => {
         name: product.name,
         category: product.category,
         // ✅ FIX: sem fallbacks hardcoded — se não existir na BD é undefined
-        brand: product.brand,
-        model: product.model,
-        cod: product.cod,
+        brand: product.brand ?? '',
+        model: product.model ?? '',
+        cod: product.cod ?? '',
         availability: product.availability,
         image: product.image,
         description: product.description,

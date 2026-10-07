@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, Building2 } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import { apiFetch } from '../../services/api';
 
 interface Partner {

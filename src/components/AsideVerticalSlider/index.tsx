@@ -1,5 +1,4 @@
 // src/components/AsideVerticalSlider/index.tsx
-import React from "react";
 import { useAutoSlide } from "../../hooks/useAutoSlide";
 
 type Props = { images: string[]; delay?: number; height?: string };

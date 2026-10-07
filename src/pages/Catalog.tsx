@@ -2,8 +2,8 @@ import { useState } from 'react';
 import {
   FileText, Clock, Award, CheckCircle, ArrowRight, HardHat,
   Pickaxe, Flame, X, ChevronRight, Package, Truck, Globe,
-  Star, MessageCircle, Shield, Wrench, Cog, Download,
-  Users, Zap, Phone
+  Star, MessageCircle, Wrench, Cog, Download,
+  Users
 } from 'lucide-react';
 import NewsletterSubscribe from '../components/NewsletterSubscribe';
 import { Link } from 'react-router-dom';

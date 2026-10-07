@@ -1,4 +1,4 @@
-import React, { useState, Fragment, useEffect, useCallback } from 'react';
+import { useState, Fragment, useEffect, useCallback } from 'react';
 import { X, AlertTriangle, CheckCircle, Settings2, Zap, Database, Wrench, Loader2 } from 'lucide-react';
 import { apiFetch } from '../../services/api';
 import {
@@ -106,7 +106,6 @@ const RentalQuoteModal = ({ isOpen, onClose, initialCategory = '' }: RentalQuote
   const CatIcon = category ? iconForCategory(category.id, category.label) : Settings2;
 
   const getSpecLabel = (spec: RentalSpec): string => spec.spec_value;
-  const specImage = currentSpec?.image ?? category?.categoryImage ?? '';
 
   const equipmentCategories = Object.values(categories).filter(c => c.type === 'equipment');
   const serviceCategories = Object.values(categories).filter(c => c.type === 'service');

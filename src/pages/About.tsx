@@ -3,7 +3,7 @@ import PartnersCarousel from '../components/PartnersCarousel';
 import {
   Target, Eye, Heart,
   Star, TrendingUp,
-  Loader2, AlertCircle,
+  AlertCircle,
   Shield, Users, Award, Zap, CheckCircle,
   Trophy, BarChart, Building, Clock, MapPin, ThumbsUp,
   ChevronLeft, ChevronRight,

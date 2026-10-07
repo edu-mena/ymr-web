@@ -11,16 +11,14 @@ interface Props {
   name?: string;
 }
 
-export default function NewsletterSubscribe({ variant = 'compact', className = '', interests, name }: Props) {
+export default function NewsletterSubscribe({ variant = 'compact', interests, name }: Props) {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
     setStatus('loading');
-    setErrorMsg(null);
     try {
       await apiFetch('/newsletter/subscribe', {
         method: 'POST',

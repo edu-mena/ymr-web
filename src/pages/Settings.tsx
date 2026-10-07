@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
   Bell,
-  Shield,
   Save,
   Mail,
   MessageSquare,
@@ -17,7 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../services/api';
 
 const Settings = () => {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const isRestricted = !isAuthenticated;
 
   // Notification state
@@ -32,7 +31,7 @@ const Settings = () => {
 
   // Push notification state
   const [pushSupported, setPushSupported] = useState(false);
-  const [pushSubscribed, setPushSubscribed] = useState(false);
+  const [, setPushSubscribed] = useState(false);
   const [pushStatus, setPushStatus] = useState<'idle' | 'requesting' | 'granted' | 'denied' | 'error'>('idle');
 
   // Privacy state
@@ -411,7 +410,7 @@ const Settings = () => {
                       </p>
                     </div>
                     <Toggle
-                      enabled={value}
+                      enabled={value === true || value === 'public'}
                       disabled={isRestricted}
                       onChange={() => handlePrivacyChange(key)}
                     />

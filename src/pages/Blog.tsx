@@ -6,8 +6,7 @@ import {
 import NewsletterSubscribe from '../components/NewsletterSubscribe';
 import DOMPurify from 'dompurify';
 
-import { type BlogPost } from '../data/blogPosts'; // mantém só o tipo
-import { useBlogPosts } from '../hooks/useBlogPosts';
+import { useBlogPosts, type BlogPost } from '../hooks/useBlogPosts';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -105,7 +104,7 @@ function PostModal({ post, onClose }: PostModalProps) {
               prose-a:text-indigo-600 prose-a:no-underline hover:prose-a:underline
               prose-strong:text-gray-800
               prose-li:text-gray-600"
-            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content) }}
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(post.content ?? '') }}
           />
         </div>
 

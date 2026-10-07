@@ -1,6 +1,6 @@
 // ===== TIPOS =====
 import { LucideIcon } from 'lucide-react';
-import { Wrench, Zap, Database, Briefcase, Cog, GraduationCap } from 'lucide-react';
+import { Wrench, Zap, Database, Cog, GraduationCap } from 'lucide-react';
 
 export interface LocalService {
   icon: LucideIcon;

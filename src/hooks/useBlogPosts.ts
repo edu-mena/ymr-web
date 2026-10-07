@@ -1,13 +1,17 @@
 import { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
 
-interface BlogPost {
+export interface BlogPost {
   id: string;
+  slug?: string;
   title: string;
   excerpt: string;
+  content?: string;
   image: string;
   category: string;
   date: string;
+  author?: string;
+  readTime?: string;
   featured?: boolean;
 }
 

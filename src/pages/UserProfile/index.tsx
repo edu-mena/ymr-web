@@ -232,7 +232,7 @@ const UserProfile = () => {
         )}
 
         {activeTab === 'orders' && (
-          <OrdersTab orderHistory={orderHistory} />
+          <OrdersTab orders={orderHistory} />
         )}
 
         {activeTab === 'messages' && (
