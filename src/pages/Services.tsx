@@ -6,6 +6,8 @@ import {
   Database, Settings2, Loader2, ChevronDown, Mail, MessageSquare
 } from 'lucide-react';
 import { aboudServices, aboudStats } from '../data/servicesData';
+import ymrLogo from '../assets/logo/ymrlogo.png';
+import aboudLogo from '../assets/logo/aboudlogo.png';
 import RentalQuoteModal from '../components/RentalQuoteModal';
 import { apiFetch } from '../services/api';
 import type { RentalCategory, RentalCategoriesResponse } from '../components/RentalQuoteModal/quoteData';
@@ -477,7 +479,7 @@ const Services = () => {
                     <div className="group text-center animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
                       <div className="relative inline-block">
                         <img
-                          src="./src/assets/logo/ymrlogo.png"
+                          src={ymrLogo}
                           alt="YMR Industrial"
                           className="w-20 h-20 md:w-24 md:h-24 rounded-full border-4 border-blue-100 mx-auto object-cover shadow-lg group-hover:scale-105 transition-transform"
                           loading="lazy"
@@ -502,7 +504,7 @@ const Services = () => {
                     <div className="group text-center animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
                       <div className="relative inline-block">
                         <img
-                          src="./src/assets/logo/aboudlogo.png"
+                          src={aboudLogo}
                           alt="Aboud Consultancy"
                           className="w-20 h-20 md:w-24 md:h-24 rounded-full border-4 border-blue-100 mx-auto object-cover shadow-lg group-hover:scale-105 transition-transform"
                           loading="lazy"

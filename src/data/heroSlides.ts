@@ -1,9 +1,15 @@
-// ===== HERO SLIDES =====
+// Slides de recurso do hero (usados quando a API não responde ou não tem slides).
+// As imagens são importadas via Vite para entrarem no build (dist/assets).
+import teamImg from '../assets/hero/team.jpg';
+import molyImg from '../assets/hero/moly.png';
+import lubImg from '../assets/hero/lub.png';
+import catalogImg from '../assets/hero/catalog.jpg';
+
 export const heroSlides = [
 
   {
     id: 1,
-    image: 'https://ymrindustrial.com/assets/hero/team.jpg', // Group photo of the YMR team
+    image: teamImg, // Group photo of the YMR team
     title: 'Meet the Team.',
     subtitle: 'People. Expertise. Commitment.',
     description: 'At YMR, our strength lies in our people. Our multidisciplinary team combines technical expertise, procurement excellence, and customer-focused service to deliver reliable industrial solutions across Angola. Get to know the professionals driving every successful project.',
@@ -14,7 +20,7 @@ export const heroSlides = [
   },
   {
     id: 2,
-    image: '/src/assets/hero/moly.png',
+    image: molyImg,
     title: 'Molykote is here',
     subtitle: 'Your Trusted Partner in Industrial Procurement',
     description: 'We are a specialized industrial procurement company, offering complete solutions in equipment, tools, and accessories for the industrial sector. With years of experience, we guarantee quality, reliability, and timely delivery for all our clients.',
@@ -25,7 +31,7 @@ export const heroSlides = [
   },
   {
     id: 3,
-    image: '/src/assets/hero/lub.png',
+    image: lubImg,
     title: 'JetLubes',
     subtitle: 'High-Performance Industrial Lubricants',
     description: 'Discover the complete JetLubes lubricant line, developed for maximum efficiency and durability in industrial applications. Our products guarantee superior protection and significant reduction in maintenance costs.',
@@ -36,7 +42,7 @@ export const heroSlides = [
   },
   {
     id: 4,
-    image: '/src/assets/hero/catalog.jpg',
+    image: catalogImg,
     title: 'Solutions by Sector',
     subtitle: 'Industrial Catalog — Tailored to Your Operation',
     description: 'Explore our sector-specific solution catalogs for Oil & Gas, Construction, and Mining. Find the right equipment, packages, and technical support designed around the real challenges of your industry — with delivery across Angola in 72 hours.',
