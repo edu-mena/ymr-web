@@ -43,6 +43,9 @@ export class ApiError extends Error {
 // silent: para rotas de registo/telemetria que nunca devem disparar refresh
 //         nem mostrar erros ao utilizador (ex: user/activities)
 
+/** Rotas de autenticação: um 401 aqui significa credenciais inválidas, não sessão expirada. */
+const AUTH_ENDPOINT = /^\/auth\/(login|google|register|refresh|logout)(\/|\?|$)/;
+
 // Promise partilhada: pedidos concorrentes que recebem 401 esperam pelo mesmo refresh.
 let refreshPromise: Promise<boolean> | null = null;
 
@@ -131,7 +134,9 @@ export async function apiFetch(
   });
 
   // ── Auto-refresh em 401 ───────────────────────────────────────────────────
-  if (res.status === 401 && !noAuth) {
+  // Endpoints de autenticação (login, Google, registo…) devolvem 401 quando as
+  // credenciais são inválidas: nesse caso mostra-se o erro, sem refresh.
+  if (res.status === 401 && !noAuth && !AUTH_ENDPOINT.test(normalizedPath)) {
     // Rotas silenciosas (telemetria, actividade): não tentam refresh,
     // não mostram erros — apenas falham silenciosamente.
     if (silent) return null;

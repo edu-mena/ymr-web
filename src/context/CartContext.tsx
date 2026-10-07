@@ -5,6 +5,12 @@
 // ─ Utilizador autenticado      → carrinho na API (BD)
 // ─ No login / registo          → chama syncCartAfterLogin() que migra
 //   localStorage para a BD e limpa o cache local
+//
+// SESSÃO: o backend identifica o dono do carrinho pelos cookies HttpOnly
+// (sessão do utilizador ou `guest_session`) e ignora user_id/session_id
+// enviados pelo cliente. Continuamos a enviar `user_id` só por
+// compatibilidade com versões antigas da API; o `session_id` gerado no
+// browser deixou de ser usado.
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { apiFetch } from '../services/api';
@@ -58,7 +64,8 @@ type CartContextValue = {
 
 // ─── CHAVES ──────────────────────────────────────────────────────────────────
 const LOCAL_CART_KEY = 'ymr_guest_cart';
-const SESSION_KEY = 'cart_session';
+/** Chave antiga do session_id gerado no browser (já não é usada). */
+const LEGACY_SESSION_KEY = 'cart_session';
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
 function loadLocalCart(): CartProduct[] {
@@ -78,13 +85,8 @@ function clearLocalCart() {
   localStorage.removeItem(LOCAL_CART_KEY);
 }
 
-function getSessionId(): string {
-  let sessionId = localStorage.getItem(SESSION_KEY);
-  if (!sessionId) {
-    sessionId = crypto.randomUUID();
-    localStorage.setItem(SESSION_KEY, sessionId);
-  }
-  return sessionId;
+function clearLegacySessionId() {
+  try { localStorage.removeItem(LEGACY_SESSION_KEY); } catch { /* ignorar */ }
 }
 
 /** Traduz campos da resposta da API para CartProduct */
@@ -168,11 +170,7 @@ export function CartProvider({ children, userId }: { children: React.ReactNode; 
         return;
       }
 
-      const sessionId = getSessionId();
-      const params = new URLSearchParams();
-      params.append('user_id', userId);
-      params.append('session_id', sessionId);
-
+      const params = new URLSearchParams({ user_id: userId });
       const res = await apiFetch(`/shopping-carts?${params.toString()}`);
       const mapped: CartProduct[] = (res.data ?? []).map(mapApiItem);
       setCartItems(mapped);
@@ -194,7 +192,7 @@ export function CartProvider({ children, userId }: { children: React.ReactNode; 
     }
 
     try {
-      const res = await apiFetch(`/rfqs?user_id=${userId}`);
+      const res = await apiFetch(`/rfqs?${new URLSearchParams({ user_id: userId }).toString()}`);
       const mapped: Rfq[] = (res.data ?? []).map(mapApiRfq);
       setRfqList(mapped);
     } catch (e: any) {
@@ -239,12 +237,10 @@ export function CartProvider({ children, userId }: { children: React.ReactNode; 
       return;
     }
 
-    const sessionId = getSessionId();
     await apiFetch('/shopping-carts', {
       method: 'POST',
       body: JSON.stringify({
         user_id: userId,
-        session_id: sessionId,
         product_id: product.productId,
         quantity: product.quantity,
       }),
@@ -407,13 +403,11 @@ export function CartProvider({ children, userId }: { children: React.ReactNode; 
   const syncCartAfterLogin = useCallback(async (loggedUserId: string) => {
     const local = loadLocalCart();
     if (local.length > 0) {
-      const sessionId = getSessionId();
       const promises = local.map(item =>
         apiFetch('/shopping-carts', {
           method: 'POST',
           body: JSON.stringify({
             user_id: loggedUserId,
-            session_id: sessionId,
             product_id: item.productId,
             quantity: item.quantity,
           }),
@@ -423,10 +417,11 @@ export function CartProvider({ children, userId }: { children: React.ReactNode; 
       await Promise.allSettled(promises);
       clearLocalCart();
     }
+    clearLegacySessionId();
 
     setLoading(true);
     try {
-      const res = await apiFetch(`/shopping-carts?user_id=${loggedUserId}`);
+      const res = await apiFetch(`/shopping-carts?${new URLSearchParams({ user_id: loggedUserId }).toString()}`);
       const mapped: CartProduct[] = (res.data ?? []).map(mapApiItem);
       setCartItems(mapped);
     } catch (e: any) {
