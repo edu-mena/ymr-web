@@ -1,5 +1,5 @@
 // src/services/api.ts
-const DEFAULT_BASE_URL = 'https://violet-moose-215968.hostingersite.com/backend';
+const DEFAULT_BASE_URL = 'https://ymrindustrial.com/backend';
 
 export function getApiBaseUrl(): string {
   const envBase = (import.meta as any)?.env?.VITE_API_BASE_URL as string | undefined;

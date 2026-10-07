@@ -78,34 +78,6 @@ export const localServices: LocalService[] = [
 // ===== ABOUD CONSULTING DETAILED SERVICES =====
 export const aboudServices: AboudService[] = [
   {
-    icon: Briefcase,
-    title: 'Commercial Representations',
-    description: 'Exclusive representation of leading international technology brands for the oil and gas industry.',
-    image: 'https://mobilit.com.br/wp-content/uploads/2021/11/executivos-c-level.jpg',
-    services: [
-      'Well completion and stimulation',
-      'High-quality casing accessories',
-      'Drilling analysis and optimization',
-      'Downhole sensors',
-      'Artificial lift systems (ESP, BCS)',
-      'Specialized fishing equipment',
-      'Multiphase flow meters',
-      'Jet-pump systems'
-    ],
-    brands: ['Fishbones', 'Vulcan', 'Adaga', 'BBM', 'ABBON', 'Novomet'],
-    benefits: [
-      'Access to cutting-edge international technology',
-      'Specialized technical support',
-      'Competitive market pricing',
-      'Certified quality guarantee',
-      'Fast and reliable delivery',
-      'Technical training included'
-    ],
-    targetAudience: 'Oil and gas operators, service companies',
-    duration: 'Long-term contracts',
-    certification: 'ISO 9001, API, DNV'
-  },
-  {
     icon: Cog,
     title: 'Well Engineering',
     description: 'Complete well engineering solutions with PhD professionals and decades of international experience.',
