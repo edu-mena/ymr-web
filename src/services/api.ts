@@ -1,30 +1,62 @@
 // src/services/api.ts
-const DEFAULT_BASE_URL = 'https://ymrindustrial.com/backend';
+//
+// Base da API: por defeito `/backend` (mesmo domínio do site). Em produção o
+// site e a API vivem em ymrindustrial.com; em desenvolvimento o Vite faz proxy
+// de `/backend` (ver vite.config.ts). `VITE_API_BASE_URL` sobrepõe a base.
+const DEFAULT_BASE_URL = '/backend';
 
 export function getApiBaseUrl(): string {
-  const envBase = (import.meta as any)?.env?.VITE_API_BASE_URL as string | undefined;
+  const envBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
   return (envBase || DEFAULT_BASE_URL).replace(/\/$/, '');
 }
 
+// ─── ERRO DA API ──────────────────────────────────────────────────────────────
+// Mantém `message` no formato antigo ("Erro <status>: <mensagem>") para não
+// alterar o que os ecrãs já mostram, mas expõe status/código/campos.
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+  fields?: Record<string, string>;
+  /** Segundos indicados pelo cabeçalho Retry-After (429). */
+  retryAfter?: number;
+  /** Mensagem do servidor, sem o prefixo "Erro <status>:". */
+  detail: string;
+
+  constructor(
+    status: number,
+    detail: string,
+    opts: { code?: string; fields?: Record<string, string>; retryAfter?: number; message?: string } = {}
+  ) {
+    super(opts.message ?? `Erro ${status}: ${detail}`);
+    this.name = 'ApiError';
+    this.status = status;
+    this.detail = detail;
+    this.code = opts.code;
+    this.fields = opts.fields;
+    this.retryAfter = opts.retryAfter;
+  }
+}
+
 // ─── FETCH CENTRALIZADO ───────────────────────────────────────────────────────
-// credentials:'include' envia o cookie httpOnly automaticamente.
+// credentials:'include' envia os cookies HttpOnly (sessão e guest_session).
 // noAuth: para rotas verdadeiramente públicas (produtos, blog, etc.)
 // silent: para rotas de registo/telemetria que nunca devem disparar refresh
 //         nem mostrar erros ao utilizador (ex: user/activities)
 
-let isRefreshing    = false;
-let refreshPromise: Promise<boolean> | null = null; // partilhado entre pedidos concorrentes
+// Promise partilhada: pedidos concorrentes que recebem 401 esperam pelo mesmo refresh.
+let refreshPromise: Promise<boolean> | null = null;
 
 async function tryRefresh(base: string): Promise<boolean> {
-  // Se já há um refresh em curso, aguarda o mesmo resultado
   if (refreshPromise) return refreshPromise;
 
   refreshPromise = (async () => {
     try {
+      // O backend exige Content-Type JSON em POST (proteção CSRF, contrato §3).
       const res = await fetch(`${base}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
-        headers: { 'User-Agent': 'YMR-React-App/1.0' },
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
       });
       return res.ok;
     } catch {
@@ -32,11 +64,9 @@ async function tryRefresh(base: string): Promise<boolean> {
     } finally {
       // Liberta sempre — mesmo em excepção — para não ficar preso
       refreshPromise = null;
-      isRefreshing   = false;
     }
   })();
 
-  isRefreshing = true;
   return refreshPromise;
 }
 
@@ -44,6 +74,36 @@ function dispatchSessionExpired(): void {
   if (typeof window === 'undefined') return;
   localStorage.removeItem('ymr_auth_user');
   window.dispatchEvent(new Event('ymr:session-expired'));
+}
+
+function parseRetryAfter(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds)) return Math.max(0, seconds);
+  const date = Date.parse(value);
+  return Number.isNaN(date) ? undefined : Math.max(0, Math.round((date - Date.now()) / 1000));
+}
+
+async function buildError(res: Response): Promise<ApiError> {
+  let detail = res.statusText || 'Pedido falhou';
+  let code: string | undefined;
+  let fields: Record<string, string> | undefined;
+  const text = await res.text().catch(() => '');
+  if (text) {
+    try {
+      const json = JSON.parse(text);
+      detail = json?.error || json?.message || detail;
+      code = typeof json?.code === 'string' ? json.code : undefined;
+      fields = json?.fields && typeof json.fields === 'object' ? json.fields : undefined;
+    } catch {
+      detail = text.slice(0, 300);
+    }
+  }
+  return new ApiError(res.status, detail, {
+    code,
+    fields,
+    retryAfter: parseRetryAfter(res.headers.get('Retry-After')),
+  });
 }
 
 export async function apiFetch(
@@ -54,10 +114,7 @@ export async function apiFetch(
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const url            = `${base}${normalizedPath}`;
 
-  const headers: Record<string, string> = {
-    'User-Agent': 'YMR-React-App/1.0',
-  };
-
+  const headers: Record<string, string> = {};
   if (!(init.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
   }
@@ -74,45 +131,41 @@ export async function apiFetch(
   });
 
   // ── Auto-refresh em 401 ───────────────────────────────────────────────────
-  if (res.status === 401 && !_retry && !noAuth) {
+  if (res.status === 401 && !noAuth) {
     // Rotas silenciosas (telemetria, actividade): não tentam refresh,
     // não mostram erros — apenas falham silenciosamente.
     if (silent) return null;
 
-    const refreshed = await tryRefresh(base);
-
-    if (refreshed) {
-      // Repete o pedido original com o novo cookie
-      return apiFetch(path, { ...init, _retry: true });
+    if (!_retry) {
+      const refreshed = await tryRefresh(base);
+      if (refreshed) {
+        // Repete o pedido original uma única vez, já com o novo cookie
+        return apiFetch(path, { ...init, _retry: true });
+      }
     }
 
-    // Refresh falhou → sessão expirada
+    // Refresh falhou (ou o pedido repetido voltou a dar 401) → sessão expirada
     dispatchSessionExpired();
-    // Propaga o erro para quem chamou possa reagir (ex: redirecionar)
-    throw new Error('Sessão expirada. Por favor inicie sessão novamente.');
+    throw new ApiError(401, 'Sessão expirada. Por favor inicie sessão novamente.', {
+      code: 'session_expired',
+      message: 'Sessão expirada. Por favor inicie sessão novamente.',
+    });
   }
 
   if (!res.ok) {
     // Rotas silenciosas falham sem lançar excepção
     if (silent) return null;
-
-    let errorMessage: string;
-    try {
-      const json = await res.json();
-      errorMessage = json?.error || json?.message || res.statusText;
-    } catch {
-      errorMessage = (await res.text().catch(() => '')) || res.statusText;
-    }
-    throw new Error(`Erro ${res.status}: ${errorMessage}`);
+    throw await buildError(res);
   }
 
+  if (res.status === 204) return null;
   return res.json();
 }
 
 // ─── Logout ───────────────────────────────────────────────────────────────────
 export async function apiLogout(): Promise<void> {
   try {
-    await apiFetch('/auth/logout', { method: 'POST' });
+    await apiFetch('/auth/logout', { method: 'POST', body: '{}' });
   } catch { /* silencioso */ }
   dispatchSessionExpired();
 }
