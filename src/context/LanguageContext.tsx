@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useCallback, useEffect, useState } from 'react';
+import React, { createContext, useContext, useCallback, useState } from 'react';
 
 type Language = 'pt' | 'en';
 
@@ -17,18 +17,20 @@ export function useLanguage(): LanguageContextType {
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>('en');
+  // Lido de forma síncrona para evitar um primeiro render com o idioma errado
+  // (e pedidos duplicados de conteúdo dependente do idioma).
+  const [language, setLanguageState] = useState<Language>(() => {
+    try {
+      const saved = localStorage.getItem('ymr_language');
+      return saved === 'pt' || saved === 'en' ? saved : 'en';
+    } catch {
+      return 'en';
+    }
+  });
 
   const setLanguage = useCallback((lang: Language) => {
-    localStorage.setItem('ymr_language', lang);
+    try { localStorage.setItem('ymr_language', lang); } catch { /* ignorar */ }
     setLanguageState(lang);
-  }, []);
-
-  useEffect(() => {
-    const saved = localStorage.getItem('ymr_language');
-    if (saved === 'pt' || saved === 'en') {
-      setLanguageState(saved);
-    }
   }, []);
 
   return (

@@ -3,15 +3,34 @@ export type CTAButton = {
   text: string;
   link: string;
   variant?: 'primary' | 'secondary';
+  /** Abre num novo separador (com rel="noopener noreferrer"). */
+  newTab?: boolean;
 };
+
+/** Tipo de overlay sobre a imagem do hero (contrato §5). */
+export type HeroOverlay = 'left' | 'full' | 'bottom' | 'none';
 
 export type HeroSlide = {
   id: number | string;
+  /** Imagem principal (maior variante). */
   image: string;
+  /** srcset da imagem desktop ("url 768w, url 1280w, …"). */
+  imageSrcset?: string | null;
+  /** Imagem específica para ecrãs < 768px (opcional). */
+  imageMobile?: string | null;
+  imageMobileSrcset?: string | null;
+  /** Texto alternativo; vazio = imagem decorativa. */
+  imageAlt?: string | null;
   title: string;
-  subtitle?: string;
-  description?: string;
+  subtitle?: string | null;
+  description?: string | null;
   buttons: CTAButton[];
+  /** Ponto focal da imagem, 0–100 (%). */
+  focalX?: number;
+  focalY?: number;
+  overlay?: HeroOverlay;
+  /** Intensidade do overlay, 0–90 (%). */
+  overlayStrength?: number;
 };
 
 export type AdSlide = {

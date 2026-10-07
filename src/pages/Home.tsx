@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import HeroSlider from '../components/HeroSlider'; 
+import HeroSlider, { HeroPlaceholder } from '../components/HeroSlider';
 //import AdSlider from '../components/AdSlider';
 import ProductMiniSlider from '../components/ProductMiniSlider';
 import NewsCarousel from '../components/NewsCarousel';
@@ -8,35 +8,26 @@ import PromoPopup from "../components/PromoPopup";
 import AsideNewsletter from "../components/AsideNewsletter";
 import AsideGif from "../components/AsideGif";
 import { usePromoPopup } from "../hooks/usePromoPopup";
+import { useHeroSlides } from "../hooks/useHeroSlides";
+import { useLanguage } from "../context/LanguageContext";
 import { Link } from 'react-router-dom';
-import { ArrowRight, Download, Wrench, Shield, Cog } from 'lucide-react';
+import { ArrowRight, Wrench, Shield, Cog } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
-import { heroSlides } from '../data/heroSlides';
 //import { adSlides } from "../data/adSlides";
 import { apiFetch } from '../services/api';
 import { features } from "../data/features";
 import { gif } from "../data/gif";
 
+// Altura do hero partilhada pelo slider e pelo placeholder (evita CLS).
+const HERO_HEIGHT = 'h-[60vh] min-h-[420px] md:h-[70vh] md:min-h-[480px]';
+
 const Home = () => {
-  // ===== SLIDER STATE =====
-  const [currentSlide, setCurrentSlide] = useState(0);
   const { open, close } = usePromoPopup(8000);
+  const { language } = useLanguage();
+  const { slides: heroSlides } = useHeroSlides(language);
   const [categories, setCategories] = useState<{ id: string; name: string; image?: string }[]>([]);
   const [isLoadingCats, setIsLoadingCats] = useState(false);
   const [catsError, setCatsError] = useState<string | null>(null);
-
-  // ===== SLIDER CONTROL FUNCTIONS =====
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-  };
-
-  // ===== SLIDER AUTO-PLAY =====
-  useEffect(() => {
-    const interval = setInterval(() => {
-      nextSlide();
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [currentSlide]);
 
   useEffect(() => {
     async function loadCategories() {
@@ -70,8 +61,17 @@ const Home = () => {
       {/* ===== POPUP PROMOCIONAL ===== */}
       <PromoPopup open={open} onClose={close} />
 
-      {/* ===== SEÇÃO HERO - SLIDER MODERNO ===== */}
-      <HeroSlider slides={heroSlides as any} heightClass="h-[60vh] md:h-[70vh]" />
+      {/* Título principal da página (o hero usa h2 em cada slide) */}
+      <h1 className="sr-only">
+        YMR Industrial — equipamentos, ferramentas e lubrificantes industriais em Angola
+      </h1>
+
+      {/* ===== SEÇÃO HERO - SLIDER (conteúdo gerido no admin) ===== */}
+      {heroSlides ? (
+        <HeroSlider slides={heroSlides} heightClass={HERO_HEIGHT} />
+      ) : (
+        <HeroPlaceholder heightClass={HERO_HEIGHT} />
+      )}
 
       {/* ===== SEÇÃO PRODUTOS E ASIDE ===== */}
       <section className="py-10 bg-white">
