@@ -24,25 +24,28 @@ export interface RentalCategoriesResponse {
 
 export const ANGOLA_PROVINCES = [
   'Bengo', 'Benguela', 'Bié', 'Cabinda', 'Cuando Cubango',
-  'Cuanza Norte', 'Cuanza Sul', 'Cunene', 'Huambo', 'Huila',
+  'Cuanza Norte', 'Cuanza Sul', 'Cunene', 'Huambo', 'Huíla',
   'Luanda', 'Lunda Norte', 'Lunda Sul', 'Malanje', 'Moxico',
-  'Namibe', 'Uíge', 'Zaire', 'Outro',
+  'Namibe', 'Uíge', 'Zaire', 'Other',
 ];
 
+/** Valor enviado no pedido para "Custom" (substituído pelo texto escrito). */
+export const CUSTOM_DURATION = 'Custom';
+
 export const RENTAL_DURATIONS = [
-  '1 dia',
-  '1 semana',
-  '1 mês',
-  '3 meses',
-  '6 meses',
-  '1 ano',
-  'Personalizado',
+  '1 day',
+  '1 week',
+  '1 month',
+  '3 months',
+  '6 months',
+  '1 year',
+  CUSTOM_DURATION,
 ];
 
 export const SUPPORT_PLANS = [
-  { value: 'none', label: 'Sem plano SLA' },
-  { value: 'basic', label: 'Basic (48h resposta)' },
-  { value: 'standard', label: 'Standard (24h resposta, técnico agendado)' },
-  { value: 'premium', label: 'Premium (12h resposta, técnico rápido)' },
-  { value: 'critical', label: 'Critical (4h resposta, técnico urgente)' },
+  { value: 'none', label: 'No SLA plan' },
+  { value: 'basic', label: 'Basic (48h response)' },
+  { value: 'standard', label: 'Standard (24h response, scheduled technician)' },
+  { value: 'premium', label: 'Premium (12h response, fast technician)' },
+  { value: 'critical', label: 'Critical (4h response, urgent technician)' },
 ];
