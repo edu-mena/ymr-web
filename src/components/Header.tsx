@@ -586,7 +586,7 @@ const Header = () => {
               >
                 <Menu className="h-6 w-6" />
               </button>
-              <Link to="/" aria-label="Ir para a página inicial">
+              <Link to="/" aria-label="Go to homepage">
                 <img src="https://ymrindustrial.com/assets/ymrlogo.png" alt="YMR Industrial" className="h-7 md:h-8" />
               </Link>
             </div>
@@ -743,7 +743,7 @@ const Header = () => {
                 <button
                   onClick={() => navigate('/login')}
                   className="relative p-3 bg-blue-900 text-white rounded-md cursor-not-allowed"
-                  aria-label="Faça login para acessar o carrinho"
+                  aria-label="Log in to access your cart"
                   title="Faça login para acessar o carrinho"
                 >
                   <ShoppingCart className="h-4 w-4" />

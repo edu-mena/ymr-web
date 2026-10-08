@@ -52,7 +52,7 @@ function SlideButton({ button }: { button: CTAButton }) {
     <>
       {button.text}
       <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      {button.newTab && <span className="sr-only"> (abre num novo separador)</span>}
+      {button.newTab && <span className="sr-only"> (opens in a new tab)</span>}
     </>
   );
 
@@ -161,7 +161,7 @@ export function HeroPlaceholder({ heightClass = "h-[70vh]" }: { heightClass?: st
     <section
       className={`relative overflow-hidden bg-gray-800 ${heightClass}`}
       aria-busy="true"
-      aria-label="A carregar destaques"
+      aria-label="Loading highlights"
     >
       <div className="absolute inset-0 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-700 motion-safe:animate-pulse" />
       <div className="relative z-10 flex items-center h-full">
@@ -193,7 +193,7 @@ const HeroSlider: React.FC<Props> = ({
   slides,
   delay = 6000,
   heightClass = "h-[70vh]",
-  label = "Destaques",
+  label = "Highlights",
 }) => {
   const reducedMotion = usePrefersReducedMotion();
   const { index, next, prev, goTo, pause, resume, isPlaying, togglePlaying } = useAutoSlide(
@@ -288,7 +288,7 @@ const HeroSlider: React.FC<Props> = ({
               key={s.id}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${i + 1} de ${total}: ${s.title}`}
+              aria-label={`${i + 1} of ${total}: ${s.title}`}
               aria-hidden={active ? undefined : true}
               inert={active ? undefined : ""}
               className={`absolute inset-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${
@@ -310,7 +310,7 @@ const HeroSlider: React.FC<Props> = ({
         <>
           <button
             type="button"
-            aria-label="Slide anterior"
+            aria-label="Previous slide"
             onClick={prev}
             className={`hidden sm:flex items-center justify-center absolute left-3 md:left-4 top-1/2 -translate-y-1/2 z-20 p-2.5 md:p-3 rounded-full bg-white/30 hover:bg-white/40 text-white transition ${controlClass}`}
           >
@@ -318,7 +318,7 @@ const HeroSlider: React.FC<Props> = ({
           </button>
           <button
             type="button"
-            aria-label="Slide seguinte"
+            aria-label="Next slide"
             onClick={next}
             className={`hidden sm:flex items-center justify-center absolute right-3 md:right-4 top-1/2 -translate-y-1/2 z-20 p-2.5 md:p-3 rounded-full bg-white/30 hover:bg-white/40 text-white transition ${controlClass}`}
           >
@@ -331,7 +331,7 @@ const HeroSlider: React.FC<Props> = ({
               <button
                 key={s.id}
                 type="button"
-                aria-label={`Ir para o slide ${i + 1}: ${s.title}`}
+                aria-label={`Go to slide ${i + 1}: ${s.title}`}
                 aria-current={i === current ? "true" : undefined}
                 onClick={() => goTo(i)}
                 className={`p-2 rounded-full ${controlClass}`}
@@ -346,8 +346,8 @@ const HeroSlider: React.FC<Props> = ({
             <button
               type="button"
               onClick={togglePlaying}
-              aria-label={isPlaying ? "Pausar apresentação" : "Retomar apresentação"}
-              title={isPlaying ? "Pausar" : "Retomar"}
+              aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
+              title={isPlaying ? "Pause" : "Play"}
               className={`ml-2 p-2 rounded-full bg-black/30 hover:bg-black/50 text-white transition ${controlClass}`}
             >
               {isPlaying ? (

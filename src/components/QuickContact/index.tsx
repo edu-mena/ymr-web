@@ -124,14 +124,14 @@ function chatErrorText(err: unknown): string {
     if (err.status === 429) {
       const minutes = err.retryAfter ? Math.max(1, Math.ceil(err.retryAfter / 60)) : null;
       return minutes
-        ? `Recebemos muitas mensagens em pouco tempo. Pode tentar de novo dentro de ${minutes} min ou falar já com a nossa equipa:`
-        : "Recebemos muitas mensagens em pouco tempo. Tente de novo daqui a pouco ou fale já com a nossa equipa:";
+        ? `We received too many messages in a short time. Please try again in ${minutes} min or talk to our team now:`
+        : "We received too many messages in a short time. Please try again shortly or talk to our team now:";
     }
     if (err.status === 503) {
-      return "O assistente está indisponível de momento. A nossa equipa comercial responde-lhe diretamente:";
+      return "The assistant is unavailable at the moment. Our sales team will reply to you directly:";
     }
   }
-  return "Não foi possível obter resposta. Tente novamente ou fale diretamente com a nossa equipa:";
+  return "We could not get a reply. Please try again or talk to our team directly:";
 }
 
 // ─── STEP INDICATOR ──────────────────────────────────────────────────────────
