@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Páginas públicas estáticas (rotas de _ymr-web/src/App.tsx).
+  Produtos (/product/<id>) e artigos do blog ficam para um sitemap dinâmico
+  gerado pelo backend (Etapa 2).
+-->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ymrindustrial.com/</loc>
@@ -16,23 +21,28 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ymrindustrial.com/catalog</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ymrindustrial.com/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ymrindustrial.com/company</loc>
+    <loc>https://ymrindustrial.com/company-profile</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://ymrindustrial.com/contact</loc>
-    <changefreq>yearly</changefreq>
+    <loc>https://ymrindustrial.com/blog</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://ymrindustrial.com/blog</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://ymrindustrial.com/contact</loc>
+    <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
 </urlset>

@@ -1,19 +1,20 @@
+# https://ymrindustrial.com/robots.txt
+# Rotas confirmadas em _ymr-web/src/App.tsx.
+
 User-agent: *
 Allow: /
 
-# Public pages
-Allow: /products
-Allow: /services
-Allow: /about
-Allow: /contact
-Allow: /company
-Allow: /blog
+# API (não tem páginas para indexar)
+Disallow: /backend/
 
-# Protect private areas
-Disallow: /settings
-Disallow: /profile
+# Páginas privadas ou sem valor para pesquisa (exigem sessão)
 Disallow: /cart
-Disallow: /catalog
+Disallow: /userprofile
+Disallow: /settings
+Disallow: /login
 
-# Sitemap
+# Nota: o painel de administração NÃO é listado aqui de propósito (listá-lo
+# tornaria o caminho público). Está protegido com "X-Robots-Tag: noindex"
+# no seu próprio .htaccess.
+
 Sitemap: https://ymrindustrial.com/sitemap.xml
