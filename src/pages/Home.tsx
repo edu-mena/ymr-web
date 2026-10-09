@@ -17,12 +17,21 @@ import ProductCard from '../components/ProductCard';
 import { apiFetch } from '../services/api';
 import { features } from "../data/features";
 import { gif } from "../data/gif";
+import { useAsideAds } from "../hooks/useAsideAds";
+
+// Carrossel lateral predefinido (usado enquanto não houver anúncios no admin).
+const DEFAULT_ASIDE_IMAGES = [
+  "https://ymrindustrial.com/assets/aside/wtl.png",
+  "https://ymrindustrial.com/assets/aside/04.png",
+  "https://ymrindustrial.com/assets/aside/jetlubes.png",
+];
 
 // Altura do hero partilhada pelo slider e pelo placeholder (evita CLS).
 const HERO_HEIGHT = 'h-[60vh] min-h-[420px] md:h-[70vh] md:min-h-[480px]';
 
 const Home = () => {
   const { open, close } = usePromoPopup(8000);
+  const asideAds = useAsideAds();
   const { language } = useLanguage();
   const { slides: heroSlides } = useHeroSlides(language);
   const [categories, setCategories] = useState<{ id: string; name: string; image?: string }[]>([]);
@@ -221,18 +230,17 @@ const Home = () => {
               <ProductMiniSlider useApi={true} limit={3} />
 
               {/* 1.2. BANNER ANIMADO COM GIF */}
-              <AsideGif img={gif.img} title={gif.title}/>
+              {asideAds.ready && (asideAds.banner
+                ? <AsideGif img={asideAds.banner.src} srcSet={asideAds.banner.srcSet} title={asideAds.banner.alt} link={asideAds.banner.link} newTab={asideAds.banner.newTab} />
+                : <AsideGif img={gif.img} title={gif.title} />)}
 
               {/* 2. NOTÍCIAS SLIDE */}
               <NewsCarousel />
               
               {/* 6 SLIDER VERTICAL DE IMAGENS */}
-              <AsideVerticalSlider images={[
-                'https://ymrindustrial.com/assets/aside/wtl.png',
-                'https://ymrindustrial.com/assets/aside/04.png',
-                'https://ymrindustrial.com/assets/aside/jetlubes.png'
-                ]} 
-              />
+              {asideAds.ready && (asideAds.carousel
+                ? <AsideVerticalSlider items={asideAds.carousel} />
+                : <AsideVerticalSlider images={DEFAULT_ASIDE_IMAGES} />)}
               
               {/*<AdSlider slides={adSlides} />*/}
             </aside>
