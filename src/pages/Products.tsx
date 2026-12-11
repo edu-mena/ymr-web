@@ -14,6 +14,7 @@ import { productSlides } from "../data/productSlides";
 import AsideGif from "../components/AsideGif";
 import ProductMiniSlider from '../components/ProductMiniSlider';
 import AsideVerticalSlider from '../components/AsideVerticalSlider';
+import { useAsideAds } from '../hooks/useAsideAds';
 
 const LIMIT = 42;
 
@@ -87,6 +88,7 @@ function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) 
 
 // ─── Página principal ─────────────────────────────────────────────────────────
 const Products = () => {
+  const asideAds = useAsideAds();
   const [searchTerm, setSearchTerm]       = useState('');
   const [selectedCategory, setSelectedCategory] = useState<{ id: string; name: string } | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState('');
@@ -489,7 +491,12 @@ const Products = () => {
 
       {/* Mobile destaque */}
       <section className="lg:hidden py-6 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          {/* Banner publicitário (o mesmo do aside da Home, gerido no admin) */}
+          {asideAds.ready && (asideAds.banner
+            ? <AsideGif img={asideAds.banner.src} srcSet={asideAds.banner.srcSet} title={asideAds.banner.alt} link={asideAds.banner.link} newTab={asideAds.banner.newTab} />
+            : <AsideGif img={gif.img} title={gif.title} />)}
+
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 border border-blue-200">
             <h3 className="text-lg font-semibold text-blue-900 mb-4">Produtos em Destaque</h3>
             <ProductMiniSlider slides={productSlides} />

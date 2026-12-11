@@ -1,41 +1,38 @@
 // src/components/PromoPopup/index.tsx
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Flame, HardHat, Pickaxe, X, Zap } from "lucide-react";
+import { ArrowRight, Gauge, ShieldCheck, Thermometer, X, Zap } from "lucide-react";
 
-type Props = { open: boolean; onClose: () => void };
+// Popup promocional dedicado à marca MOLYKOTE.
+type Props = { open: boolean; onClose: () => void; logo?: string };
 
-const sectors = [
+const MOLYKOTE_LINK = `/products?search=${encodeURIComponent("Molykote")}`;
+
+const benefits = [
   {
-    key: "oil",
-    label: "Oil & Gas",
-    tagline: "Petroleum Sector",
-    icon: Flame,
-    gradient: "from-orange-500 to-red-700",
-    highlight: "Delivery in 72h",
-    available: true,
+    key: "temp",
+    label: "Extreme temperatures",
+    tagline: "Reliable lubrication in heat and cold",
+    icon: Thermometer,
+    gradient: "from-red-500 to-red-700",
   },
   {
-    key: "construction",
-    label: "Construction",
-    tagline: "Civil & Infrastructure",
-    icon: HardHat,
-    gradient: "from-yellow-500 to-amber-700",
-    highlight: "8 provinces covered",
-    available: true,
+    key: "load",
+    label: "High loads & pressure",
+    tagline: "Protection against wear and seizure",
+    icon: Gauge,
+    gradient: "from-blue-600 to-blue-900",
   },
   {
-    key: "mining",
-    label: "Mining",
-    tagline: "Mining & Extraction",
-    icon: Pickaxe,
-    gradient: "from-stone-500 to-stone-800",
-    highlight: "Coming soon",
-    available: false,
+    key: "life",
+    label: "Longer equipment life",
+    tagline: "Fewer stoppages, lower maintenance costs",
+    icon: ShieldCheck,
+    gradient: "from-emerald-500 to-emerald-700",
   },
 ];
 
-export default function PromoPopup({ open, onClose }: Props) {
+export default function PromoPopup({ open, onClose, logo }: Props) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -96,53 +93,42 @@ export default function PromoPopup({ open, onClose }: Props) {
           <div className="relative">
             <div className="inline-flex items-center gap-2 bg-white/15 border border-white/20 px-3 py-1 rounded-full text-xs font-semibold tracking-wide mb-4">
               <Zap className="h-3 w-3 text-amber-300" />
-              <span className="text-amber-200">Industrial Solutions Platform</span>
+              <span className="text-amber-200">Featured brand</span>
             </div>
+            {logo && (
+              <img
+                src={logo}
+                alt="MOLYKOTE"
+                className="h-14 w-auto max-w-[180px] object-contain bg-white rounded-lg p-2 mb-4"
+              />
+            )}
             <h3 className="text-2xl font-bold leading-tight mb-2">
-              Find the right solution<br />for your sector
+              MOLYKOTE<sup className="text-sm align-super">®</sup> specialty lubricants
             </h3>
             <p className="text-white/65 text-sm leading-relaxed">
-              Specialized equipment, fast delivery and technical support — tailored to each industry.
+              High-performance greases, pastes, oils and coatings for demanding industrial applications.
             </p>
           </div>
         </div>
 
-        {/* Sector cards */}
+        {/* Benefícios */}
         <div className="px-6 pt-5 pb-4 space-y-3">
-          {sectors.map((s) => {
-            const Icon = s.icon;
+          {benefits.map((b) => {
+            const Icon = b.icon;
             return (
               <div
-                key={s.key}
-                className={`flex items-center gap-4 rounded-xl px-4 py-3 border transition-all ${
-                  s.available
-                    ? "border-gray-100 hover:border-gray-200 hover:shadow-sm cursor-pointer group"
-                    : "border-gray-100 opacity-55 cursor-default"
-                }`}
+                key={b.key}
+                className="flex items-center gap-4 rounded-xl px-4 py-3 border border-gray-100"
               >
-                {/* Icon badge */}
                 <div
-                  className={`flex-shrink-0 w-10 h-10 rounded-lg bg-gradient-to-br ${s.gradient} flex items-center justify-center`}
+                  className={`flex-shrink-0 w-10 h-10 rounded-lg bg-gradient-to-br ${b.gradient} flex items-center justify-center`}
                 >
                   <Icon className="h-5 w-5 text-white" />
                 </div>
-
-                {/* Text */}
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-gray-900 text-sm leading-none mb-0.5">{s.label}</p>
-                  <p className="text-xs text-gray-400">{s.tagline}</p>
+                  <p className="font-semibold text-gray-900 text-sm leading-none mb-0.5">{b.label}</p>
+                  <p className="text-xs text-gray-400">{b.tagline}</p>
                 </div>
-
-                {/* Badge / arrow */}
-                {s.available ? (
-                  <span className="flex-shrink-0 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full group-hover:bg-blue-100 transition-colors whitespace-nowrap">
-                    {s.highlight}
-                  </span>
-                ) : (
-                  <span className="flex-shrink-0 text-xs font-medium text-gray-400 bg-gray-50 border border-gray-100 px-2.5 py-1 rounded-full whitespace-nowrap">
-                    {s.highlight}
-                  </span>
-                )}
               </div>
             );
           })}
@@ -151,15 +137,19 @@ export default function PromoPopup({ open, onClose }: Props) {
         {/* CTA */}
         <div className="px-6 pb-6 pt-1">
           <Link
-            to="/catalog"
+            to={MOLYKOTE_LINK}
             onClick={onClose}
             className="w-full inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 active:bg-gray-950 text-white font-semibold text-sm py-3.5 rounded-xl transition-colors"
           >
-            Explore all solutions <ArrowRight className="h-4 w-4" />
+            View MOLYKOTE products <ArrowRight className="h-4 w-4" />
           </Link>
-          <p className="text-center text-xs text-gray-400 mt-3">
-            Personalized proposal in under 24 hours
-          </p>
+          <Link
+            to="/contact"
+            onClick={onClose}
+            className="block text-center text-xs text-gray-500 hover:text-gray-700 underline mt-3"
+          >
+            Need help choosing? Talk to our technical team
+          </Link>
         </div>
       </div>
     </div>

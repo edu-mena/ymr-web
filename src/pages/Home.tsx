@@ -26,6 +26,10 @@ const DEFAULT_ASIDE_IMAGES = [
   "https://ymrindustrial.com/assets/aside/jetlubes.png",
 ];
 
+// Marca em destaque: aparece em 1.º na secção "Brands" e no popup.
+const FEATURED_BRAND = 'molykote';
+const isFeaturedBrand = (name: string) => name.trim().toLowerCase() === FEATURED_BRAND;
+
 // Altura do hero partilhada pelo slider e pelo placeholder (evita CLS).
 const HERO_HEIGHT = 'h-[60vh] min-h-[420px] md:h-[70vh] md:min-h-[480px]';
 
@@ -37,6 +41,24 @@ const Home = () => {
   const [categories, setCategories] = useState<{ id: string; name: string; image?: string }[]>([]);
   const [isLoadingCats, setIsLoadingCats] = useState(false);
   const [catsError, setCatsError] = useState<string | null>(null);
+  const [brands, setBrands] = useState<{ id: string; name: string; logo?: string }[]>([]);
+
+  // Marcas ativas (o endpoint /brands já filtra is_active = 1)
+  useEffect(() => {
+    apiFetch('/brands', { noAuth: true })
+      .then((res) => {
+        const data = res?.data || [];
+        setBrands(
+          data
+            .filter((b: any) => Number(b.is_active) === 1 || b.is_active === true)
+            .map((b: any) => ({ id: b.id, name: b.name, logo: b.logo_url || undefined }))
+            // Marca em destaque primeiro; as restantes mantêm a ordem da API
+            .sort((a: { name: string }, b: { name: string }) =>
+              Number(isFeaturedBrand(b.name)) - Number(isFeaturedBrand(a.name)))
+        );
+      })
+      .catch((e) => console.error('Error loading brands:', e));
+  }, []);
 
   useEffect(() => {
     async function loadCategories() {
@@ -68,7 +90,11 @@ const Home = () => {
   return (
     <div className="min-h-screen page-content bg-white">
       {/* ===== POPUP PROMOCIONAL ===== */}
-      <PromoPopup open={open} onClose={close} />
+      <PromoPopup
+        open={open}
+        onClose={close}
+        logo={brands.find((b) => isFeaturedBrand(b.name))?.logo}
+      />
 
       {/* Título principal da página (o hero usa h2 em cada slide) */}
       <h1 className="sr-only">
@@ -177,6 +203,33 @@ const Home = () => {
                 </div>
               </Link>
 
+              {/* ===== MARCAS (is_active = 1) ===== */}
+              {brands.length > 0 && (
+                <>
+                  <div className="text-left mb-10 md:mb-16">
+                    <h2 className="text-2xl md:text-4xl font-bold text-gray-900 mt-6 md:mt-10">
+                      Brands
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-[30px] mb-10 md:mb-16">
+                    {brands.map((brand, index) => (
+                      <div
+                        key={brand.id}
+                        className={`animate-fade-in-up${isFeaturedBrand(brand.name) ? ' rounded-xl ring-2 ring-red-600 ring-offset-2 shadow-lg' : ''}`}
+                        style={{ animationDelay: `${index * 0.1}s` }}
+                      >
+                        <ProductCard
+                          name={brand.name}
+                          image={brand.logo || `https://via.placeholder.com/300x300?text=${encodeURIComponent(brand.name)}`}
+                          category={isFeaturedBrand(brand.name) ? 'Featured brand' : 'Brand'}
+                          to={`/products?search=${encodeURIComponent(brand.name)}`}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
               {/* ==== título ==== */}
               <div className="text-left mb-10 md:mb-16">
                 <h2 className="text-2xl md:text-4xl font-bold text-gray-900 mt-6 md:mt-10">
@@ -252,6 +305,11 @@ const Home = () => {
       <section className="py-8 bg-white lg:hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="space-y-6">
+            {/* Banner publicitário (o mesmo do aside de desktop, gerido no admin) */}
+            {asideAds.ready && (asideAds.banner
+              ? <AsideGif img={asideAds.banner.src} srcSet={asideAds.banner.srcSet} title={asideAds.banner.alt} link={asideAds.banner.link} newTab={asideAds.banner.newTab} />
+              : <AsideGif img={gif.img} title={gif.title} />)}
+
             {/* Notícias, Newsletter e Produtos em Destaque */}
             <AsideNewsletter />
             <ProductMiniSlider useApi={true} limit={3} />
